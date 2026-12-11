@@ -14,9 +14,10 @@
     "verify:isolation": "node scripts/verify-isolation.mjs"
   },
   "dependencies": {
-    "@assistant-ui/react": "0.15.32",
-    "@assistant-ui/react-markdown": "0.14.24",
+    "@assistant-ui/react": "0.15.40",
+    "@assistant-ui/react-markdown": "0.14.27",
     "@base-ui/react": "1.9.0",
+    "@tanstack/react-virtual": "3.14.34",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.0",
     "lucide-react": "1.61.0",

@@ -14,13 +14,13 @@ export function createBridge(thread: ThreadController, source: { dispose(): Prom
   let cleanup: Promise<void> | undefined;
   return {
     selectors: {
-      scroller: '[data-slot="aui_thread-viewport"]',
-      composer: '.aui-composer-input',
-      message: '[data-slot="aui_assistant-message-root"], [data-slot="aui_user-message-root"]',
-      messageContent: '[data-slot="aui_assistant-message-content"], .aui-user-message-content',
-      returnToResponse: '.aui-thread-scroll-to-bottom',
+      scroller: '[data-bench-viewport]',
+      composer: '[data-bench-composer]',
+      message: '[data-bench-row]',
+      messageContent: '[data-bench-content]',
+      returnToResponse: 'button[aria-label="Scroll to bottom"]',
     },
-    capabilities: { rendering: 'all-mounted', scrollPolicy: 'turn-anchoring', returnToResponse: 'native-control' },
+    capabilities: { rendering: 'virtualized', scrollPolicy: 'bottom-follow', returnToResponse: 'native-control' },
     readProgress() {
       if (matrix) return matrix.readProgress();
       throw new Error('Matrix progress requires schema2 context');

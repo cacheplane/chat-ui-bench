@@ -1,6 +1,6 @@
 # CopilotKit functional profile
 
-This independent npm project pins CopilotKit React/core/runtime 1.83.0 and React
+This independent npm project pins CopilotKit React/core/runtime 1.92.0 and React
 19.3.1. It mounts the public v2 `CopilotKitProvider` and default `CopilotChat`
 with their shipped stylesheet. The application stylesheet only supplies viewport
 height, system font, and containment. The default chat owns its virtualized

@@ -3,8 +3,11 @@
 Reproducible browser instrumentation for long, streaming agent conversations.
 Maintained by Cacheplane for future Threadplane regression checks and chat-stack
 comparisons. It measures a reference chat with controlled faults and captures
-Threadplane long-thread evidence. Competitor adapters, a dashboard, and
-comparative rankings are not implemented.
+Threadplane long-thread evidence. The four-stack comparison exercises Threadplane, CopilotKit, assistant-ui and a Vercel AI SDK UI. For the current comparison, use a fresh checkout and run the release selector before installing dependencies. Historical diagnostic controls use the original checkout inputs.
+
+```sh
+node tools/threadplane-stock037/select-v1.mjs --root "$(pwd -P)" --expected-checkout "$(git rev-parse HEAD)"
+```
 
 The npm workspace contains a deterministic replay contract, independent Node SSE
 producer, local browser reference, Playwright/CDP capture runner, and offline

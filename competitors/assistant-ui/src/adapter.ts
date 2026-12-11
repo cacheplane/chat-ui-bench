@@ -23,7 +23,17 @@ export function createSource(context: { threadId: string; runId: string }, reque
           method: 'POST', signal, headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ id: context.threadId, runId: context.runId, trigger: 'regenerate-message' }),
         });
-        for await (const text of readTextStream(response, signal)) yield { content: [{ type: 'text', text }] };
+        // Limit expensive SDK notifications while consuming and validating every delta.
+        let published = '';
+        let latest = '';
+        let nextUpdate = 0;
+        for await (latest of readTextStream(response, signal)) {
+          if (performance.now() < nextUpdate) continue;
+          published = latest;
+          yield { content: [{ type: 'text', text: published }] };
+          nextUpdate = performance.now() + 200;
+        }
+        if (latest !== published) yield { content: [{ type: 'text', text: latest }] };
         resolve();
       } catch (error) {
         // readTextStream awaits reader cancellation/release before rejecting.
