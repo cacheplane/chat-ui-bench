@@ -1,21 +1,15 @@
 # assistant-ui functional profile
 
-This independent npm project renders the complete official assistant-ui `Thread`
-kit with `@assistant-ui/react@0.15.32` and
-`@assistant-ui/react-markdown@0.14.24`. It uses React 19.3.1 and a custom
+This independent npm project renders the upstream virtualized Thread example with `@assistant-ui/react@0.15.40` and
+`@assistant-ui/react-markdown@0.14.27`. It uses React 19.3.1 and a custom
 `ChatModelAdapter` through `useLocalRuntime`; it does not use the AI SDK runtime.
 
 The copied component closure, Base UI registry components, default template theme,
 and upstream license are pinned to commit
-`ff654d8156680b839774296ef644b57ab1078425`. Every copied file remains byte-for-byte
-upstream. `source-manifest.json` records upstream paths, immutable URLs, and SHA-256
+`ff654d8156680b839774296ef644b57ab1078425`. The files listed in the source manifest remain byte-for-byte upstream. `source-manifest.json` records upstream paths, immutable URLs, and SHA-256
 hashes. Source tests check the hashes and completeness of local imports.
 
-Stock behavior is preserved: deferred GFM markdown, all messages mounted with
-`content-visibility: auto` and intrinsic sizing, `turnAnchor="top"`, smooth native
-scrolling, composer, message actions, and return-to-bottom control. The only added
-layout styles constrain html/body/root to the viewport and select Arial. There is
-no added virtualizer, message truncation, or benchmark scroll implementation.
+The active renderer follows assistant-ui's [virtualized Thread example](https://github.com/assistant-ui/assistant-ui/blob/0e5ccdac1bbe09f2b6d3acabfc10bcc8469e4ca5/examples/with-virtualized-thread/app/VirtualizedThread.tsx). It renders SDK rows with TanStack Virtual, follows the bottom during streaming, and exposes a return control after scrolling away. Local data attributes identify the viewport, composer and rendered prose for observation. Historical all-mounted, top-anchored results describe the previous renderer.
 
 The root comparison server serves this project's production `dist`, `/context`,
 and `/stream/ui`. The context is parsed before mounting and contains only history,

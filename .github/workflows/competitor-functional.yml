@@ -58,6 +58,11 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Verify source, lifecycle, isolation, and browser transport controls
         run: node --test --test-concurrency=1 tools/competitor-comparison/*.node.mjs
+      - name: Select and build the comparison release of Threadplane
+        run: |
+          node tools/threadplane-stock037/select-v1.mjs --root "$GITHUB_WORKSPACE" --expected-checkout "$(git rev-parse HEAD)"
+          npm ci --no-audit --no-fund
+          npm run build --workspace @chat-ui-bench/threadplane
       - name: Verify eight positive journeys and omitted-delta rejection
         run: node tools/competitor-comparison/verify.mjs "$RUNNER_TEMP/four-stack-functional"
       # Private fixtures, DOM prose, source receipts, and captured data are not uploaded.

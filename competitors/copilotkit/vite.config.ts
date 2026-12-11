@@ -17,7 +17,7 @@ export default defineConfig({
       }
       const sha = (name: string) => createHash('sha256').update(readFileSync(new URL(name, import.meta.url))).digest('hex');
       this.emitFile({type: 'asset', fileName: 'profile-isolation.json', source: JSON.stringify({
-        profile: 'copilotkit-react-1.83-default-functional-v1',
+        profile: 'copilotkit-react-1.92-default-functional-v1',
         scope: 'registered physical frontend modules only; not execution or performance qualification',
         physicalModuleCount: files.size, foreignPhysicalModules: 0,
         packageSha256: sha('package.json'), lockSha256: sha('package-lock.json'),

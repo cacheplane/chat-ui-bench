@@ -1,7 +1,7 @@
 import { Component, useLayoutEffect, useMemo, type PropsWithChildren } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AssistantRuntimeProvider, useLocalRuntime } from '@assistant-ui/react';
-import { Thread } from './components/assistant-ui/elements/thread.aui';
+import { VirtualizedThread } from './virtualized-thread';
 import { loadContext } from './context.ts';
 import type { PublicContext } from '../../shared/protocol.ts';
 import { createBridge } from './bridge.ts';
@@ -42,7 +42,7 @@ function App({ context, unmount }: { context: PublicContext; unmount: () => void
   useLayoutEffect(() => {
     window.competitorBench = createBridge(runtime.thread, source, unmount, context);
   }, [runtime, source, unmount]);
-  return <AssistantRuntimeProvider runtime={runtime}><Thread /></AssistantRuntimeProvider>;
+  return <AssistantRuntimeProvider runtime={runtime}><VirtualizedThread /></AssistantRuntimeProvider>;
 }
 
 void boot().catch((error: unknown) => { window.competitorBenchError = describeError(error); });

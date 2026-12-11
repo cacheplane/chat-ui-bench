@@ -1,7 +1,7 @@
 import {readFileSync,realpathSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,'');
-const expected={'@ai-sdk/react':'4.0.163',ai:'7.0.159',react:'19.3.1','react-dom':'19.3.1','@types/node':'24.10.1','@types/react':'19.3.0','@types/react-dom':'19.3.0',jsdom:'30.1.3',typescript:'7.0.2',vite:'8.3.4'};
+const expected={'@ai-sdk/react':'4.0.200',ai:'7.1.4',react:'19.3.1','react-dom':'19.3.1','@types/node':'24.10.1','@types/react':'19.3.0','@types/react-dom':'19.3.0',jsdom:'30.1.3',typescript:'7.0.2',vite:'8.3.4'};
 const manifest=JSON.parse(readFileSync(root+'/package.json','utf8')),lock=JSON.parse(readFileSync(root+'/package-lock.json','utf8'));
 if(manifest.name!=='@chat-ui-bench/vercel-ai-sdk-functional'||lock.lockfileVersion!==3)throw Error('own-dependency-profile');
 const declared={...manifest.dependencies,...manifest.devDependencies},locked={...lock.packages[''].dependencies,...lock.packages[''].devDependencies};

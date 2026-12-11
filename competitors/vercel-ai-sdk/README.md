@@ -1,6 +1,6 @@
 # AI SDK UI functional profile
 
-This independent npm project pins `@ai-sdk/react@4.0.163`, `ai@7.0.159`, and
+This independent npm project pins `@ai-sdk/react@4.0.200`, `ai@7.1.4`, and
 React 19.3.1. It uses public `useChat`, `DefaultChatTransport`, and `regenerate()`
 to continue the existing final user message without appending a new user.
 
