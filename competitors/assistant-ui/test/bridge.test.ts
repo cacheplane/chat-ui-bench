@@ -14,7 +14,7 @@ test('bridge starts one continuation under last native user and reads SDK state'
   const thread = { getState: () => state, subscribe: (fn: () => void) => { subscribers.add(fn); return () => subscribers.delete(fn); },
     startRun({ parentId }: any) { starts++; assert.equal(parentId, 'last-user'); }, cancelRun() { cancelled++; } };
   const bridge = createBridge(thread, { async dispose() { disposed++; } }, () => { unmounted++; });
-  assert.equal(bridge.selectors.returnToResponse, '.aui-thread-scroll-to-bottom');
+  assert.equal(bridge.selectors.returnToResponse, 'button[aria-label="Scroll to bottom"]');
   assert.equal(bridge.read().operation.status, 'idle');
   bridge.start(); assert.throws(() => bridge.start(), /already/); assert.equal(starts, 1);
   state = { isRunning: false, messages: [...state.messages, { id: 'native-id', role: 'assistant', content: [{ type: 'text', text: 'actual streamed' }], status: { type: 'complete', reason: 'stop' } }] };
