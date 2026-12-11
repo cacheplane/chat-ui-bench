@@ -3,8 +3,7 @@
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
 import {
   ComposerPrimitive,
-  createThreadRowsSelector,
-  groupPartByType,
+  type ThreadRuntime,
   MessagePrimitive,
   ThreadPrimitive,
   useAuiState,
@@ -12,28 +11,17 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDownIcon, SendHorizontalIcon } from "lucide-react";
 import {
-  type ComponentProps,
   type FC,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 
 const ESTIMATED_ROW_HEIGHT = 80;
 const AT_BOTTOM_THRESHOLD = 4;
-
-const selectRows = createThreadRowsSelector({
-  groupBy: groupPartByType({ reasoning: ["group-reasoning"] }),
-});
-
-const formatDuration = (ms: number) => {
-  const seconds = Math.round(ms / 1000);
-  return seconds < 60
-    ? `${seconds}s`
-    : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
-};
 
 const UserMessage: FC = () => (
   <MessagePrimitive.Root
@@ -44,66 +32,13 @@ const UserMessage: FC = () => (
   </MessagePrimitive.Root>
 );
 
-const SystemMessage: FC = () => (
-  <MessagePrimitive.Root
-    data-role="system"
-    className="text-muted-foreground text-center text-xs"
-  >
-    <div data-bench-content=""><MessagePrimitive.Parts /></div>
+const AssistantMessage: FC = () => (
+  <MessagePrimitive.Root data-bench-row="" className="text-foreground leading-relaxed">
+    <div data-bench-content=""><MessagePrimitive.Parts components={{ Text: MarkdownText }} /></div>
   </MessagePrimitive.Root>
 );
 
-const renderRow: ComponentProps<typeof ThreadPrimitive.Row>["children"] = (
-  info,
-) => {
-  switch (info.type) {
-    case "message":
-      return info.message.role === "system" ? (
-        <SystemMessage />
-      ) : (
-        <UserMessage />
-      );
-    case "turn-end": {
-      const { startedAt, completedAt } = info.row;
-      if (completedAt === undefined) return null;
-      return (
-        <p className="text-muted-foreground text-xs">
-          Worked for {formatDuration(completedAt - startedAt)}
-        </p>
-      );
-    }
-    case "part": {
-      const { part } = info;
-      switch (part.type) {
-        case "group-reasoning":
-          return (
-            <details className="text-muted-foreground text-sm">
-              <summary>Reasoning</summary>
-              {info.children}
-            </details>
-          );
-        case "reasoning":
-          return <p className="whitespace-pre-line">{part.text}</p>;
-        case "text":
-          return (
-            <div data-bench-row="" className="text-foreground leading-relaxed"><div data-bench-content="">
-              <MarkdownText /></div>
-            </div>
-          );
-        case "tool-call":
-          return (
-            part.toolUI ?? (
-              <p className="text-muted-foreground font-mono text-xs">
-                {part.toolName} {part.argsText}
-              </p>
-            )
-          );
-        default:
-          return null;
-      }
-    }
-  }
-};
+const messageComponents = { UserMessage, AssistantMessage };
 
 const Composer: FC = () => (
   <ComposerPrimitive.Root className="border-border bg-background focus-within:ring-ring flex items-end rounded-xl border shadow-sm focus-within:ring-1">
@@ -122,8 +57,11 @@ const Composer: FC = () => (
   </ComposerPrimitive.Root>
 );
 
-export const VirtualizedThread: FC = () => {
-  const rows = useAuiState(selectRows);
+export const VirtualizedThread: FC<{ runtime: ThreadRuntime }> = ({ runtime }) => {
+  const count = useAuiState((state) => state.thread.messages.length);
+  // The replay appends the reply to a fixed history. Subscribe only the mounted
+  // message components to their contents as the reply streams.
+  const ids = useMemo(() => runtime.getState().messages.map((message) => message.id), [runtime, count]);
   const isRunning = useAuiState((s) => s.thread.isRunning);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -131,10 +69,11 @@ export const VirtualizedThread: FC = () => {
   const stickyRef = useRef(true);
   const [isAtBottom, setIsAtBottom] = useState(true);
 
+  const getItemKey = useCallback((index: number) => ids[index]!, [ids]);
   const virtualizer = useVirtualizer({
-    count: rows.length,
+    count: count,
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    getItemKey: (index) => rows[index]!.key,
+    getItemKey,
     getScrollElement: () => scrollerRef.current,
     initialRect: { height: 800, width: 800 },
     overscan: 4,
@@ -153,13 +92,13 @@ export const VirtualizedThread: FC = () => {
 
   const jumpToBottom = useCallback(() => {
     stickyRef.current = true;
-    if (rows.length > 0)
-      virtualizer.scrollToIndex(rows.length - 1, { align: "end" });
+    if (count > 0)
+      virtualizer.scrollToIndex(count - 1, { align: "end" });
     requestAnimationFrame(() => {
       const el = scrollerRef.current;
       if (el && stickyRef.current) el.scrollTop = el.scrollHeight;
     });
-  }, [rows.length, virtualizer]);
+  }, [count, virtualizer]);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -219,10 +158,10 @@ export const VirtualizedThread: FC = () => {
 
   const didInitialJumpRef = useRef(false);
   useLayoutEffect(() => {
-    if (didInitialJumpRef.current || rows.length === 0) return;
+    if (didInitialJumpRef.current || count === 0) return;
     didInitialJumpRef.current = true;
     jumpToBottom();
-  }, [rows.length, jumpToBottom]);
+  }, [count, jumpToBottom]);
 
   const items = virtualizer.getVirtualItems();
   const paddingTop = items[0]?.start ?? 0;
@@ -246,9 +185,7 @@ export const VirtualizedThread: FC = () => {
                 ref={virtualizer.measureElement}
                 className="py-2"
               >
-                <ThreadPrimitive.Row row={rows[item.index]!}>
-                  {renderRow}
-                </ThreadPrimitive.Row>
+                <ThreadPrimitive.MessageByIndex index={item.index} components={messageComponents} />
               </div>
             ))}
           </div>

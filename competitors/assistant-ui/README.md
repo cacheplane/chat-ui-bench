@@ -9,12 +9,12 @@ and upstream license are pinned to commit
 `ff654d8156680b839774296ef644b57ab1078425`. The files listed in the source manifest remain byte-for-byte upstream. `source-manifest.json` records upstream paths, immutable URLs, and SHA-256
 hashes. Source tests check the hashes and completeness of local imports.
 
-The active renderer follows assistant-ui's [virtualized Thread example](https://github.com/assistant-ui/assistant-ui/blob/0e5ccdac1bbe09f2b6d3acabfc10bcc8469e4ca5/examples/with-virtualized-thread/app/VirtualizedThread.tsx). It renders SDK rows with TanStack Virtual, follows the bottom during streaming, and exposes a return control after scrolling away. Local data attributes identify the viewport, composer and rendered prose for observation. Historical all-mounted, top-anchored results describe the previous renderer.
+The active renderer follows assistant-ui's [virtualized Thread example](https://github.com/assistant-ui/assistant-ui/blob/0e5ccdac1bbe09f2b6d3acabfc10bcc8469e4ca5/examples/with-virtualized-thread/app/VirtualizedThread.tsx). It virtualizes whole messages with TanStack Virtual and renders each mounted message through the public SDK MessageByIndex primitive, follows the bottom during streaming, and exposes a return control after scrolling away. Local data attributes identify the viewport, composer and rendered prose for observation. Historical all-mounted, top-anchored results describe the previous renderer.
 
 The root comparison server serves this project's production `dist`, `/context`,
 and `/stream/ui`. The context is parsed before mounting and contains only history,
 identities, workload parameters, and digests. The adapter reads actual SSE deltas
-and yields cumulative text to LocalRuntime. It neither imports expected future
+and publishes cumulative text to LocalRuntime at most once every 200 ms while streaming, then immediately flushes the complete text at EOF. It neither imports expected future
 text nor validates completion by substituting a fixture array.
 
 The public bridge reads `runtime.thread.getState()`. A once-only

@@ -42,7 +42,7 @@ function App({ context, unmount }: { context: PublicContext; unmount: () => void
   useLayoutEffect(() => {
     window.competitorBench = createBridge(runtime.thread, source, unmount, context);
   }, [runtime, source, unmount]);
-  return <AssistantRuntimeProvider runtime={runtime}><VirtualizedThread /></AssistantRuntimeProvider>;
+  return <AssistantRuntimeProvider runtime={runtime}><VirtualizedThread runtime={runtime.thread} /></AssistantRuntimeProvider>;
 }
 
 void boot().catch((error: unknown) => { window.competitorBenchError = describeError(error); });
