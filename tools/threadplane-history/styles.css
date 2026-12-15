@@ -1,0 +1,10 @@
+@import '@threadplane/angular/chat/styles.css';
+html,
+body,
+bench-app,
+chat {
+  height: 100%;
+  margin: 0;
+  display: block;
+  font-family: system-ui, sans-serif;
+}
